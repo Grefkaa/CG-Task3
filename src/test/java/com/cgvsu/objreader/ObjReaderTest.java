@@ -45,16 +45,9 @@ class ObjReaderTest {
 
     @Test
     public void testParseVertex04() {
-        // АГААА! Вот тест, который говорит, что у метода нет проверки на более, чем 3 числа
-        // А такой случай лучше не игнорировать, а сообщать пользователю, что у него что-то не так
         ArrayList<String> wordsInLineWithoutToken = new ArrayList<>(Arrays.asList("1.0", "2.0", "3.0", "4.0"));
-        try {
-            ObjReader.parseVertex(wordsInLineWithoutToken, 10);
-            Assertions.fail();
-
-        } catch (ObjReaderException exception) {
-            String expectedError = "";
-            Assertions.assertEquals(expectedError, exception.getMessage());
-        }
+        ObjReaderException error = Assertions.assertThrows(ObjReaderException.class,
+                () -> ObjReader.parseVertex(wordsInLineWithoutToken, 10));
+        Assertions.assertEquals("Error parsing OBJ file on line: 10. Too many vertex arguments.", error.getMessage());
     }
 }
