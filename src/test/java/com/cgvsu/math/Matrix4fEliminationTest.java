@@ -118,6 +118,22 @@ class Matrix4fEliminationTest {
     }
 
     @Test
+    void largeTranslationHasUnitDeterminant() {
+        float shift = Math.scalb(1f, 80);
+        Matrix4f translation = new Matrix4f(new float[][]{
+                {1, 0, 0, shift},
+                {0, 1, 0, 0},
+                {0, 0, 1, 0},
+                {0, 0, 0, 1}
+        });
+        assertEquals(1, translation.determinant());
+        Matrix4f undo = translation.inverse();
+        assertEquals(-shift, undo.get(0, 3));
+        assertIdentity(translation.multiply(undo));
+        assertVector(new Vector4f(0, 2, 3, 1), translation.solve(new Vector4f(shift, 2, 3, 1)));
+    }
+
+    @Test
     void resolvesDifferenceOfOneFloatUlp() {
         float[][] rows = new float[4][4];
         for (int i = 0; i < 4; i++) {

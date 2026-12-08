@@ -115,6 +115,24 @@ class Matrix3fEliminationTest {
     }
 
     @Test
+    void acceptsIndependentColumnsOfVeryDifferentScales() {
+        float small = Math.scalb(1f, -80);
+        Matrix3f upper = new Matrix3f(new float[][]{{small, 1, 0}, {0, 1, 0}, {0, 0, 1}});
+        assertEquals((double) small, upper.determinant());
+        assertIdentity(upper.multiply(upper.inverse()));
+        assertVector(new Vector3f(-1 / small, 1, 2), upper.solve(new Vector3f(0, 1, 2)));
+    }
+
+    @Test
+    void detectsDependentRowsAfterRoundoff() {
+        // Третья строка равна первой плюс удвоенная вторая. Последний pivot округляется до ненулевого числа.
+        Matrix3f singular = new Matrix3f(new float[][]{{3, -4, 11}, {8, -11, -10}, {19, -26, -9}});
+        assertEquals(0, singular.determinant());
+        assertThrows(ArithmeticException.class, singular::inverse);
+        assertThrows(ArithmeticException.class, () -> singular.solve(new Vector3f(1, 2, 3)));
+    }
+
+    @Test
     void resolvesDifferenceOfOneFloatUlp() {
         float[][] rows = new float[3][3];
         for (int i = 0; i < 3; i++) {

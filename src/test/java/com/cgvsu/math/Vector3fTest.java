@@ -84,7 +84,18 @@ class Vector3fTest {
     }
 
     @Test
+    void preservesDifferenceBetweenNearlyEqualProducts() {
+        // 8193 × 8191 = 8192² − 1. При умножении во float разность теряется.
+        Vector3f first = new Vector3f(8193, 8192, 0);
+        assertEquals(-1.0, first.dot(new Vector3f(8191, -8192, 0)));
+        assertVector(0, 0, -1, first.cross(new Vector3f(8192, 8191, 0)));
+    }
+
+    @Test
     void preservesStarterComparisonTolerance() {
+        assertFalse(zero.equals(null));
+        assertFalse(zero.equals(new Vector3f(-1, 0, 0)));
+        assertFalse(zero.equals(new Vector3f(0, -1, 0)));
         assertTrue(zero.equals(new Vector3f(0, 0, 1e-8f)));
         assertFalse(zero.equals(new Vector3f(0, 0, 1e-7f)));
     }

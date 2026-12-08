@@ -20,7 +20,13 @@ final class GaussianElimination {
             }
         }
 
+        double[] columnScale = new double[n];
         for (int k = 0; k < n; k++) {
+            for (int i = 0; i < n; i++) {
+                if (scale[i] != 0) {
+                    columnScale[k] = Math.max(columnScale[k], Math.abs(rows[i][k]) / scale[i]);
+                }
+            }
             int pivot = k;
             double bestRatio = 0;
             for (int i = k; i < n; i++) {
@@ -31,8 +37,7 @@ final class GaussianElimination {
                     pivot = i;
                 }
             }
-            // Сравниваем с масштабом исходной строки с учётом n шагов округления.
-            if (bestRatio <= n * Math.ulp(1.0)) {
+            if (bestRatio == 0) {
                 sign = 0;
                 return;
             }
@@ -53,6 +58,26 @@ final class GaussianElimination {
                 }
             }
         }
+        if (isNumericallySingular(scale, columnScale)) {
+            sign = 0;
+        }
+    }
+
+    private boolean isNumericallySingular(double[] rowScale, double[] columnScale) {
+        int n = lu.length;
+        double[] error = new double[n];
+        for (int i = n - 1; i >= 0; i--) {
+            // Оцениваем усиление построчной ошибки округления при обратном ходе.
+            double residual = n * Math.ulp(1.0) * rowScale[permutation[i]];
+            for (int j = i + 1; j < n; j++) {
+                residual += Math.abs(lu[i][j]) * error[j];
+            }
+            error[i] = residual / Math.abs(lu[i][i]);
+            if (error[i] * columnScale[i] >= 1) {
+                return true;
+            }
+        }
+        return false;
     }
 
     double determinant() {
