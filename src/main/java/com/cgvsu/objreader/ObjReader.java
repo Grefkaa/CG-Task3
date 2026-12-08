@@ -22,16 +22,20 @@ public class ObjReader {
 		int lineInd = 0;
 		Scanner scanner = new Scanner(fileContent);
 		while (scanner.hasNextLine()) {
-			final String line = scanner.nextLine();
-			ArrayList<String> wordsInLine = new ArrayList<String>(Arrays.asList(line.split("\\s+")));
-			if (wordsInLine.isEmpty()) {
+			++lineInd;
+			String line = scanner.nextLine();
+			int comment = line.indexOf('#');
+			if (comment >= 0) {
+				line = line.substring(0, comment);
+			}
+			line = line.strip();
+			if (line.isEmpty()) {
 				continue;
 			}
-
+			ArrayList<String> wordsInLine = new ArrayList<>(Arrays.asList(line.split("\\s+")));
 			final String token = wordsInLine.get(0);
 			wordsInLine.remove(0);
 
-			++lineInd;
 			switch (token) {
 				// Для структур типа вершин методы написаны так, чтобы ничего не знать о внешней среде.
 				// Они принимают только то, что им нужно для работы, а возвращают только то, что могут создать.
