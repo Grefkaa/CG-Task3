@@ -46,6 +46,24 @@ public final class Matrix3f {
         return new Matrix3f(data.multiply(other.data));
     }
 
+    /** Для численно вырожденной матрицы возвращает ноль. */
+    public double determinant() {
+        return data.factorize().determinant();
+    }
+
+    /** Обратная матрица. При численном вырождении или переполнении float — ArithmeticException. */
+    public Matrix3f inverse() {
+        return new Matrix3f(data.factorize().inverse());
+    }
+
+    /** Решает A x = rhs. Для несовместной или неопределённой системы, а также
+     * при численном вырождении или переполнении float выбрасывает ArithmeticException. */
+    public Vector3f solve(Vector3f rhs) {
+        float[] column = {rhs.x, rhs.y, rhs.z};
+        float[] x = data.factorize().solve(column);
+        return new Vector3f(x[0], x[1], x[2]);
+    }
+
     public Matrix3f transpose() {
         return new Matrix3f(data.transpose());
     }

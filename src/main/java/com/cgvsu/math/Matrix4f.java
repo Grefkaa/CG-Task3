@@ -46,6 +46,24 @@ public final class Matrix4f {
         return new Matrix4f(data.multiply(other.data));
     }
 
+    /** Для численно вырожденной матрицы возвращает ноль. */
+    public double determinant() {
+        return data.factorize().determinant();
+    }
+
+    /** Обратная матрица. При численном вырождении или переполнении float — ArithmeticException. */
+    public Matrix4f inverse() {
+        return new Matrix4f(data.factorize().inverse());
+    }
+
+    /** Решает A x = rhs. Для несовместной или неопределённой системы, а также
+     * при численном вырождении или переполнении float выбрасывает ArithmeticException. */
+    public Vector4f solve(Vector4f rhs) {
+        float[] column = {rhs.x, rhs.y, rhs.z, rhs.w};
+        float[] x = data.factorize().solve(column);
+        return new Vector4f(x[0], x[1], x[2], x[3]);
+    }
+
     public Matrix4f transpose() {
         return new Matrix4f(data.transpose());
     }

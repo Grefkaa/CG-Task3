@@ -83,6 +83,10 @@ final class MatrixData {
         return result;
     }
 
+    GaussianElimination factorize() {
+        return new GaussianElimination(rows);
+    }
+
     MatrixData transpose() {
         MatrixData result = new MatrixData(rows.length);
         for (int i = 0; i < rows.length; i++) {
