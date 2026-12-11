@@ -1,44 +1,49 @@
 package com.cgvsu.model;
 
-import java.util.ArrayList;
+import java.util.List;
 
-public class Polygon {
+public final class Polygon {
+    private final List<Integer> vertexIndices;
+    private final List<Integer> textureVertexIndices;
+    private final List<Integer> normalIndices;
 
-    private ArrayList<Integer> vertexIndices;
-    private ArrayList<Integer> textureVertexIndices;
-    private ArrayList<Integer> normalIndices;
-
-
-    public Polygon() {
-        vertexIndices = new ArrayList<Integer>();
-        textureVertexIndices = new ArrayList<Integer>();
-        normalIndices = new ArrayList<Integer>();
+    public Polygon(List<Integer> vertexIndices, List<Integer> textureVertexIndices, List<Integer> normalIndices) {
+        this.vertexIndices = copyIndices(vertexIndices);
+        this.textureVertexIndices = copyIndices(textureVertexIndices);
+        this.normalIndices = copyIndices(normalIndices);
+        int size = this.vertexIndices.size();
+        if (size < 3) {
+            throw new IllegalArgumentException("A face needs at least three vertices.");
+        }
+        checkAttributeSize(this.textureVertexIndices, size);
+        checkAttributeSize(this.normalIndices, size);
     }
 
-    public void setVertexIndices(ArrayList<Integer> vertexIndices) {
-        assert vertexIndices.size() >= 3;
-        this.vertexIndices = vertexIndices;
+    private static List<Integer> copyIndices(List<Integer> source) {
+        List<Integer> indices = List.copyOf(source);
+        for (int index : indices) {
+            if (index < 0) {
+                throw new IllegalArgumentException("Model indices must be non-negative.");
+            }
+        }
+        return indices;
     }
 
-    public void setTextureVertexIndices(ArrayList<Integer> textureVertexIndices) {
-        assert textureVertexIndices.isEmpty() || textureVertexIndices.size() >= 3;
-        this.textureVertexIndices = textureVertexIndices;
+    private static void checkAttributeSize(List<Integer> indices, int size) {
+        if (!indices.isEmpty() && indices.size() != size) {
+            throw new IllegalArgumentException("Face attributes must be specified for every vertex or none.");
+        }
     }
 
-    public void setNormalIndices(ArrayList<Integer> normalIndices) {
-        assert normalIndices.isEmpty() || normalIndices.size() >= 3;
-        this.normalIndices = normalIndices;
-    }
-
-    public ArrayList<Integer> getVertexIndices() {
+    public List<Integer> getVertexIndices() {
         return vertexIndices;
     }
 
-    public ArrayList<Integer> getTextureVertexIndices() {
+    public List<Integer> getTextureVertexIndices() {
         return textureVertexIndices;
     }
 
-    public ArrayList<Integer> getNormalIndices() {
+    public List<Integer> getNormalIndices() {
         return normalIndices;
     }
 }

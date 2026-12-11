@@ -1,11 +1,9 @@
 package com.cgvsu.math;
 
-/** Неизменяемая матрица 4×4, действующая на векторы-столбцы слева. */
 public final class Matrix4f {
     private static final int SIZE = 4;
     private final MatrixData data;
 
-    /** Копирует 4 строки по 4 элемента. */
     public Matrix4f(float[][] rows) {
         this(new MatrixData(SIZE, rows));
     }
@@ -22,9 +20,23 @@ public final class Matrix4f {
         return new Matrix4f(MatrixData.identity(SIZE));
     }
 
-    /** Индексы строки и столбца начинаются с нуля. */
     public float get(int row, int column) {
         return data.get(row, column);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof Matrix4f other && data.contentEquals(other.data);
+    }
+
+    @Override
+    public int hashCode() {
+        return data.contentHashCode();
+    }
+
+    @Override
+    public String toString() {
+        return data.toString();
     }
 
     public Matrix4f add(Matrix4f other) {
@@ -35,29 +47,23 @@ public final class Matrix4f {
         return new Matrix4f(data.subtract(other.data));
     }
 
-    /** Возвращает произведение этой матрицы на вектор-столбец. */
     public Vector4f multiply(Vector4f vector) {
         float[] result = data.multiply(new float[]{vector.x, vector.y, vector.z, vector.w});
         return new Vector4f(result[0], result[1], result[2], result[3]);
     }
 
-    /** Возвращает произведение this × other. */
     public Matrix4f multiply(Matrix4f other) {
         return new Matrix4f(data.multiply(other.data));
     }
 
-    /** Для численно вырожденной матрицы возвращает ноль. */
     public double determinant() {
         return data.factorize().determinant();
     }
 
-    /** Обратная матрица. При численном вырождении или переполнении float — ArithmeticException. */
     public Matrix4f inverse() {
         return new Matrix4f(data.factorize().inverse());
     }
 
-    /** Решает A x = rhs. Для несовместной или неопределённой системы, а также
-     * при численном вырождении или переполнении float выбрасывает ArithmeticException. */
     public Vector4f solve(Vector4f rhs) {
         float[] column = {rhs.x, rhs.y, rhs.z, rhs.w};
         float[] x = data.factorize().solve(column);

@@ -1,6 +1,5 @@
 package com.cgvsu.math;
 
-/** Неизменяемый вектор-столбец. */
 public final class Vector3f {
     public final float x;
     public final float y;
@@ -54,10 +53,33 @@ public final class Vector3f {
                 (float) ((double) x * other.y - (double) y * other.x));
     }
 
-    /** Сравнение координат с допуском из исходного ObjReader. */
-    public boolean equals(Vector3f other) {
-        final float epsilon = 1e-7f;
-        return other != null && Math.abs(x - other.x) < epsilon
-                && Math.abs(y - other.y) < epsilon && Math.abs(z - other.z) < epsilon;
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ", " + z + ")";
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof Vector3f other
+                && Float.compare(x, other.x) == 0
+                && Float.compare(y, other.y) == 0
+                && Float.compare(z, other.z) == 0;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = Float.hashCode(x);
+        hash = 31 * hash + Float.hashCode(y);
+        return 31 * hash + Float.hashCode(z);
+    }
+
+    public boolean approximatelyEquals(Vector3f other, double tolerance) {
+        if (!Double.isFinite(tolerance) || tolerance <= 0) {
+            throw new IllegalArgumentException("Tolerance must be finite and positive");
+        }
+        return other != null
+                && Math.abs((double) x - other.x) < tolerance
+                && Math.abs((double) y - other.y) < tolerance
+                && Math.abs((double) z - other.z) < tolerance;
     }
 }

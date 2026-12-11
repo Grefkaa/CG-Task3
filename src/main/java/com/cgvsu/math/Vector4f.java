@@ -1,6 +1,5 @@
 package com.cgvsu.math;
 
-/** Неизменяемый вектор-столбец. */
 public final class Vector4f {
     public final float x;
     public final float y;
@@ -47,5 +46,38 @@ public final class Vector4f {
             throw new ArithmeticException("Cannot normalize a vector of zero or non-finite length");
         }
         return new Vector4f((float) (x / norm), (float) (y / norm), (float) (z / norm), (float) (w / norm));
+    }
+
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ", " + z + ", " + w + ")";
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof Vector4f other
+                && Float.compare(x, other.x) == 0
+                && Float.compare(y, other.y) == 0
+                && Float.compare(z, other.z) == 0
+                && Float.compare(w, other.w) == 0;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = Float.hashCode(x);
+        hash = 31 * hash + Float.hashCode(y);
+        hash = 31 * hash + Float.hashCode(z);
+        return 31 * hash + Float.hashCode(w);
+    }
+
+    public boolean approximatelyEquals(Vector4f other, double tolerance) {
+        if (!Double.isFinite(tolerance) || tolerance <= 0) {
+            throw new IllegalArgumentException("Tolerance must be finite and positive");
+        }
+        return other != null
+                && Math.abs((double) x - other.x) < tolerance
+                && Math.abs((double) y - other.y) < tolerance
+                && Math.abs((double) z - other.z) < tolerance
+                && Math.abs((double) w - other.w) < tolerance;
     }
 }

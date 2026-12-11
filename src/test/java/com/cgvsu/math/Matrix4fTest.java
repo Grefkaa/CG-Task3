@@ -2,6 +2,8 @@ package com.cgvsu.math;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class Matrix4fTest {
@@ -25,10 +27,34 @@ class Matrix4fTest {
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
                 float value = expected[i][j];
-                // Допуск в один шаг представления float при округлении результата.
                 assertEquals(value, actual.get(i, j), Math.ulp(value), "row " + i + ", column " + j);
             }
         }
+    }
+
+    @Test
+    void printsEntriesInRowOrder() {
+        assertEquals("[[1.0, -2.0, 0.5, 3.0], [3.0, 0.0, -1.0, -2.0], "
+                + "[2.0, 1.0, -3.0, 0.5], [-1.0, 0.5, 4.0, 1.0]]", left.toString());
+    }
+
+    @Test
+    void equalMatricesShareACollectionKeyAfterFactorization() {
+        Matrix4f copy = new Matrix4f(LEFT);
+        HashSet<Matrix4f> keys = new HashSet<>();
+        keys.add(left);
+        left.determinant();
+        assertEquals(left, copy);
+        assertEquals(left.hashCode(), copy.hashCode());
+        assertTrue(keys.contains(copy));
+        assertFalse(keys.add(copy));
+
+        float[][] changed = LEFT.clone();
+        changed[0] = LEFT[0].clone();
+        changed[0][0] = Math.nextUp(changed[0][0]);
+        assertNotEquals(left, new Matrix4f(changed));
+        assertNotEquals(left, Matrix3f.zero());
+        assertNotEquals(left, null);
     }
 
     @Test
@@ -121,7 +147,6 @@ class Matrix4fTest {
 
     @Test
     void productsPreserveSmallTermBeforeFinalRounding() {
-        // При сложении во float единица теряется между 2^24 и -2^24.
         float[][] rows = new float[4][4];
         rows[0] = new float[]{16777216, 1, -16777216, 0};
         Matrix4f matrix = new Matrix4f(rows);

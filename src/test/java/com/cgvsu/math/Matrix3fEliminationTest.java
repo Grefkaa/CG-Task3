@@ -27,7 +27,6 @@ class Matrix3fEliminationTest {
     }
 
     private static void assertIdentity(Matrix3f product) {
-        // Произведение использует уже округлённые до float столбцы обратной матрицы.
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 3; j++) {
                 assertEquals(i == j ? 1f : 0f, product.get(i, j), 3 * Math.ulp(1f));
@@ -50,7 +49,6 @@ class Matrix3fEliminationTest {
     @Test
     void inverseMatchesCofactorsAndBothProducts() {
         Matrix3f inverse = matrix.inverse();
-        // Присоединённая матрица, вычисленная по алгебраическим дополнениям.
         int[][] adjugate = {
                 {-2, 3, 7},
                 {7, -2, 1},
@@ -83,13 +81,22 @@ class Matrix3fEliminationTest {
     }
 
     @Test
+    void solvesIndependentRightHandSidesAfterRejectedInput() {
+        Vector3f first = matrix.solve(new Vector3f(0, 8, -1));
+        assertThrows(IllegalArgumentException.class, () -> matrix.solve(new Vector3f(0, Float.NaN, 0)));
+        Vector3f second = matrix.solve(new Vector3f(3, -6, 1));
+
+        assertVector(new Vector3f(1, -1, 2), first);
+        assertVector(new Vector3f(-1, 2, -1), second);
+    }
+
+    @Test
     void rejectsBothKindsOfSingularSystem() {
         float[][] rows = ROWS.clone();
         rows[1] = ROWS[0];
         Matrix3f singular = new Matrix3f(rows);
         assertEquals(0, singular.determinant());
         assertThrows(ArithmeticException.class, singular::inverse);
-        // Одинаковые левые части строк 0 и 1: разные правые части несовместны.
         assertThrows(ArithmeticException.class, () -> singular.solve(new Vector3f(0, 1, 0)));
         assertThrows(ArithmeticException.class, () -> singular.solve(new Vector3f(0, 0, 0)));
     }
@@ -125,7 +132,6 @@ class Matrix3fEliminationTest {
 
     @Test
     void detectsDependentRowsAfterRoundoff() {
-        // Третья строка равна первой плюс удвоенная вторая. Последний pivot округляется до ненулевого числа.
         Matrix3f singular = new Matrix3f(new float[][]{{3, -4, 11}, {8, -11, -10}, {19, -26, -9}});
         assertEquals(0, singular.determinant());
         assertThrows(ArithmeticException.class, singular::inverse);

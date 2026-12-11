@@ -2,6 +2,8 @@ package com.cgvsu.math;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class Vector3fTest {
@@ -85,18 +87,56 @@ class Vector3fTest {
 
     @Test
     void preservesDifferenceBetweenNearlyEqualProducts() {
-        // 8193 × 8191 = 8192² − 1. При умножении во float разность теряется.
         Vector3f first = new Vector3f(8193, 8192, 0);
         assertEquals(-1.0, first.dot(new Vector3f(8191, -8192, 0)));
         assertVector(0, 0, -1, first.cross(new Vector3f(8192, 8191, 0)));
     }
 
     @Test
-    void preservesStarterComparisonTolerance() {
-        assertFalse(zero.equals(null));
-        assertFalse(zero.equals(new Vector3f(-1, 0, 0)));
-        assertFalse(zero.equals(new Vector3f(0, -1, 0)));
-        assertTrue(zero.equals(new Vector3f(0, 0, 1e-8f)));
-        assertFalse(zero.equals(new Vector3f(0, 0, 1e-7f)));
+    void displaysComponentsInOrder() {
+        assertEquals("(3.0, -4.0, 2.0)", a.toString());
+    }
+
+    @Test
+    void exactEqualityWorksWithObjectAndHashCollections() {
+        Object copy = new Vector3f(3, -4, 2);
+        assertEquals(a, copy);
+        assertEquals(copy, a);
+        assertEquals(a.hashCode(), copy.hashCode());
+        HashSet<Vector3f> keys = new HashSet<>();
+        keys.add(a);
+        assertTrue(keys.contains(copy));
+
+        assertNotEquals(a, null);
+        assertNotEquals(a, "vector");
+        assertNotEquals(zero, new Vector3f(1, 0, 0));
+        assertNotEquals(zero, new Vector3f(0, 1, 0));
+        assertNotEquals(zero, new Vector3f(0, 0, 1));
+        assertNotEquals(zero, new Vector3f(-0.0f, 0, 0));
+        assertEquals(new Vector3f(Float.NaN, 0, 0), new Vector3f(Float.intBitsToFloat(0x7fc00001), 0, 0));
+    }
+
+    @Test
+    void comparesEachCoordinateWithinAnExplicitTolerance() {
+        double tolerance = 1e-7f;
+        Vector3f near = new Vector3f(0, 0, 1e-8f);
+        assertNotEquals(zero, near);
+        assertTrue(zero.approximatelyEquals(near, tolerance));
+        assertTrue(near.approximatelyEquals(zero, tolerance));
+        assertFalse(near.approximatelyEquals(zero, tolerance / 100));
+        assertTrue(zero.approximatelyEquals(new Vector3f(-0.0f, 0, 0), tolerance));
+        assertFalse(zero.approximatelyEquals(new Vector3f(1e-7f, 0, 0), tolerance));
+        assertFalse(zero.approximatelyEquals(new Vector3f(0, 1e-7f, 0), tolerance));
+        assertFalse(zero.approximatelyEquals(new Vector3f(0, 0, 1e-7f), tolerance));
+        assertFalse(zero.approximatelyEquals(null, tolerance));
+        for (float value : new float[]{Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY}) {
+            Vector3f nonFinite = new Vector3f(value, 0, 0);
+            assertEquals(nonFinite, new Vector3f(value, 0, 0));
+            assertFalse(nonFinite.approximatelyEquals(nonFinite, tolerance));
+        }
+
+        for (double invalid : new double[]{0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class, () -> zero.approximatelyEquals(near, invalid));
+        }
     }
 }

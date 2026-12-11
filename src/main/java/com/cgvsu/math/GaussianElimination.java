@@ -1,8 +1,6 @@
 package com.cgvsu.math;
 
-/** Прямой ход Гаусса с масштабированным частичным выбором ведущей строки. */
 final class GaussianElimination {
-    // Над диагональю и на ней хранится U, под диагональю — множители исключения.
     private final double[][] lu;
     private final int[] permutation;
     private int sign = 1;
@@ -27,28 +25,13 @@ final class GaussianElimination {
                     columnScale[k] = Math.max(columnScale[k], Math.abs(rows[i][k]) / scale[i]);
                 }
             }
-            int pivot = k;
-            double bestRatio = 0;
-            for (int i = k; i < n; i++) {
-                double rowScale = scale[permutation[i]];
-                double ratio = rowScale == 0 ? 0 : Math.abs(lu[i][k]) / rowScale;
-                if (ratio > bestRatio) {
-                    bestRatio = ratio;
-                    pivot = i;
-                }
-            }
-            if (bestRatio == 0) {
+            int pivot = findPivotRow(k, scale);
+            if (pivot < 0) {
                 sign = 0;
                 return;
             }
             if (pivot != k) {
-                double[] row = lu[k];
-                lu[k] = lu[pivot];
-                lu[pivot] = row;
-                int index = permutation[k];
-                permutation[k] = permutation[pivot];
-                permutation[pivot] = index;
-                sign = -sign;
+                swapRows(k, pivot);
             }
 
             for (int i = k + 1; i < n; i++) {
@@ -63,11 +46,34 @@ final class GaussianElimination {
         }
     }
 
+    private int findPivotRow(int column, double[] rowScales) {
+        int pivot = -1;
+        double bestRatio = 0;
+        for (int row = column; row < lu.length; row++) {
+            double scale = rowScales[permutation[row]];
+            double ratio = scale == 0 ? 0 : Math.abs(lu[row][column]) / scale;
+            if (ratio > bestRatio) {
+                bestRatio = ratio;
+                pivot = row;
+            }
+        }
+        return pivot;
+    }
+
+    private void swapRows(int first, int second) {
+        double[] row = lu[first];
+        lu[first] = lu[second];
+        lu[second] = row;
+        int index = permutation[first];
+        permutation[first] = permutation[second];
+        permutation[second] = index;
+        sign = -sign;
+    }
+
     private boolean isNumericallySingular(double[] rowScale, double[] columnScale) {
         int n = lu.length;
         double[] error = new double[n];
         for (int i = n - 1; i >= 0; i--) {
-            // Оцениваем усиление построчной ошибки округления при обратном ходе.
             double residual = n * Math.ulp(1.0) * rowScale[permutation[i]];
             for (int j = i + 1; j < n; j++) {
                 residual += Math.abs(lu[i][j]) * error[j];
@@ -101,7 +107,6 @@ final class GaussianElimination {
             throw new ArithmeticException("Matrix is singular to working precision");
         }
 
-        // Применяем сохранённые множители исключения к переставленной правой части.
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < i; j++) {
                 x[i] -= lu[i][j] * x[j];
@@ -125,7 +130,6 @@ final class GaussianElimination {
         int n = lu.length;
         float[][] result = new float[n][n];
         for (int j = 0; j < n; j++) {
-            // j-й столбец обратной матрицы решает систему A x = e_j.
             float[] basis = new float[n];
             basis[j] = 1;
             float[] column = solve(basis);

@@ -1,6 +1,5 @@
 package com.cgvsu.math;
 
-/** Неизменяемый вектор-столбец. */
 public final class Vector2f {
     public final float x;
     public final float y;
@@ -43,5 +42,31 @@ public final class Vector2f {
             throw new ArithmeticException("Cannot normalize a vector of zero or non-finite length");
         }
         return new Vector2f((float) (x / norm), (float) (y / norm));
+    }
+
+    @Override
+    public String toString() {
+        return "(" + x + ", " + y + ")";
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        return obj instanceof Vector2f other
+                && Float.compare(x, other.x) == 0
+                && Float.compare(y, other.y) == 0;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * Float.hashCode(x) + Float.hashCode(y);
+    }
+
+    public boolean approximatelyEquals(Vector2f other, double tolerance) {
+        if (!Double.isFinite(tolerance) || tolerance <= 0) {
+            throw new IllegalArgumentException("Tolerance must be finite and positive");
+        }
+        return other != null
+                && Math.abs((double) x - other.x) < tolerance
+                && Math.abs((double) y - other.y) < tolerance;
     }
 }

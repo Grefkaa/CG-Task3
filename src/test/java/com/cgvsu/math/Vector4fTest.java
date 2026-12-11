@@ -2,6 +2,8 @@ package com.cgvsu.math;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.HashSet;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class Vector4fTest {
@@ -73,6 +75,56 @@ class Vector4fTest {
         for (float value : new float[]{Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY}) {
             Vector4f vector = new Vector4f(0, 0, 0, value);
             assertThrows(ArithmeticException.class, vector::normalize);
+        }
+    }
+
+    @Test
+    void displaysComponentsInOrder() {
+        assertEquals("(3.0, -4.0, 2.0, -1.0)", a.toString());
+    }
+
+    @Test
+    void exactEqualityWorksWithObjectAndHashCollections() {
+        Object copy = new Vector4f(3, -4, 2, -1);
+        assertEquals(a, copy);
+        assertEquals(copy, a);
+        assertEquals(a.hashCode(), copy.hashCode());
+        HashSet<Vector4f> keys = new HashSet<>();
+        keys.add(a);
+        assertTrue(keys.contains(copy));
+
+        assertNotEquals(a, null);
+        assertNotEquals(a, "vector");
+        assertNotEquals(zero, new Vector4f(1, 0, 0, 0));
+        assertNotEquals(zero, new Vector4f(0, 1, 0, 0));
+        assertNotEquals(zero, new Vector4f(0, 0, 1, 0));
+        assertNotEquals(zero, new Vector4f(0, 0, 0, 1));
+        assertNotEquals(zero, new Vector4f(-0.0f, 0, 0, 0));
+        assertEquals(new Vector4f(Float.NaN, 0, 0, 0), new Vector4f(Float.intBitsToFloat(0x7fc00001), 0, 0, 0));
+    }
+
+    @Test
+    void comparesEachCoordinateWithinAnExplicitTolerance() {
+        double tolerance = 1e-7f;
+        Vector4f near = new Vector4f(0, 0, 0, 1e-8f);
+        assertNotEquals(zero, near);
+        assertTrue(zero.approximatelyEquals(near, tolerance));
+        assertTrue(near.approximatelyEquals(zero, tolerance));
+        assertFalse(near.approximatelyEquals(zero, tolerance / 100));
+        assertTrue(zero.approximatelyEquals(new Vector4f(-0.0f, 0, 0, 0), tolerance));
+        assertFalse(zero.approximatelyEquals(new Vector4f(1e-7f, 0, 0, 0), tolerance));
+        assertFalse(zero.approximatelyEquals(new Vector4f(0, 1e-7f, 0, 0), tolerance));
+        assertFalse(zero.approximatelyEquals(new Vector4f(0, 0, 1e-7f, 0), tolerance));
+        assertFalse(zero.approximatelyEquals(new Vector4f(0, 0, 0, 1e-7f), tolerance));
+        assertFalse(zero.approximatelyEquals(null, tolerance));
+        for (float value : new float[]{Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY}) {
+            Vector4f nonFinite = new Vector4f(value, 0, 0, 0);
+            assertEquals(nonFinite, new Vector4f(value, 0, 0, 0));
+            assertFalse(nonFinite.approximatelyEquals(nonFinite, tolerance));
+        }
+
+        for (double invalid : new double[]{0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertThrows(IllegalArgumentException.class, () -> zero.approximatelyEquals(near, invalid));
         }
     }
 }

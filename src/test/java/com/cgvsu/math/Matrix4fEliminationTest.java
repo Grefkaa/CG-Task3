@@ -29,7 +29,6 @@ class Matrix4fEliminationTest {
     }
 
     private static void assertIdentity(Matrix4f product) {
-        // Произведение использует уже округлённые до float столбцы обратной матрицы.
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
                 assertEquals(i == j ? 1f : 0f, product.get(i, j), 4 * Math.ulp(1f));
@@ -52,7 +51,6 @@ class Matrix4fEliminationTest {
     @Test
     void inverseMatchesCofactorsAndBothProducts() {
         Matrix4f inverse = matrix.inverse();
-        // Присоединённая матрица, вычисленная по алгебраическим дополнениям.
         int[][] adjugate = {
                 {14, -1, -5, -8},
                 {-24, -1, -5, 11},
@@ -92,7 +90,6 @@ class Matrix4fEliminationTest {
         Matrix4f singular = new Matrix4f(rows);
         assertEquals(0, singular.determinant());
         assertThrows(ArithmeticException.class, singular::inverse);
-        // Одинаковые левые части строк 0 и 1: разные правые части несовместны.
         assertThrows(ArithmeticException.class, () -> singular.solve(new Vector4f(0, 1, 0, 0)));
         assertThrows(ArithmeticException.class, () -> singular.solve(new Vector4f(0, 0, 0, 0)));
     }

@@ -1,10 +1,11 @@
 package com.cgvsu.math;
 
+import java.util.Arrays;
 import java.util.Objects;
 
-/** Общие вычисления для квадратных матриц. Строки хранятся в отдельных массивах. */
 final class MatrixData {
     private final float[][] rows;
+    private GaussianElimination factorization;
 
     MatrixData(int size) {
         rows = new float[size][size];
@@ -35,6 +36,19 @@ final class MatrixData {
 
     float get(int row, int column) {
         return rows[row][column];
+    }
+
+    boolean contentEquals(MatrixData other) {
+        return Arrays.deepEquals(rows, other.rows);
+    }
+
+    int contentHashCode() {
+        return Arrays.deepHashCode(rows);
+    }
+
+    @Override
+    public String toString() {
+        return Arrays.deepToString(rows);
     }
 
     MatrixData add(MatrixData other) {
@@ -83,8 +97,11 @@ final class MatrixData {
         return result;
     }
 
-    GaussianElimination factorize() {
-        return new GaussianElimination(rows);
+    synchronized GaussianElimination factorize() {
+        if (factorization == null) {
+            factorization = new GaussianElimination(rows);
+        }
+        return factorization;
     }
 
     MatrixData transpose() {
