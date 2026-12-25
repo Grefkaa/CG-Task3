@@ -1,6 +1,6 @@
 package com.cgvsu.math;
 
-public final class Matrix3f {
+public final class Matrix3f implements LinearSystem<Vector3f> {
     private static final int SIZE = 3;
     private final MatrixData data;
 
@@ -47,6 +47,7 @@ public final class Matrix3f {
         return new Matrix3f(data.subtract(other.data));
     }
 
+    @Override
     public Vector3f multiply(Vector3f vector) {
         float[] result = data.multiply(new float[]{vector.x, vector.y, vector.z});
         return new Vector3f(result[0], result[1], result[2]);
@@ -64,6 +65,7 @@ public final class Matrix3f {
         return new Matrix3f(data.factorize().inverse());
     }
 
+    @Override
     public Vector3f solve(Vector3f rhs) {
         float[] column = {rhs.x, rhs.y, rhs.z};
         float[] x = data.factorize().solve(column);
