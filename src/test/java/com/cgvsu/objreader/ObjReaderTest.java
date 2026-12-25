@@ -77,6 +77,15 @@ class ObjReaderTest {
     }
 
     @Test
+    void rejectsNonFiniteAndOverflowingCoordinates() {
+        for (String line : List.of("v 1e100 0 0", "vt 0 NaN", "vn 0 0 -Infinity")) {
+            ObjReaderException error = assertThrows(ObjReaderException.class,
+                    () -> ObjReader.read("# origin\n" + line), line);
+            assertEquals(2, error.getLineNumber());
+        }
+    }
+
+    @Test
     void rejectsIncompleteVertex() {
         ObjReaderException error = assertThrows(ObjReaderException.class,
                 () -> ObjReader.read("v 1.0 2.0"));

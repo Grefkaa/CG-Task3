@@ -91,7 +91,11 @@ public final class ObjReader {
 
     private static float component(List<String> args, int index, int lineNumber) {
         try {
-            return Float.parseFloat(args.get(index));
+            float value = Float.parseFloat(args.get(index));
+            if (!Float.isFinite(value)) {
+                throw new ObjReaderException("Expected a finite coordinate.", lineNumber);
+            }
+            return value;
         } catch (NumberFormatException e) {
             throw new ObjReaderException("Failed to parse float value.", lineNumber);
         }
